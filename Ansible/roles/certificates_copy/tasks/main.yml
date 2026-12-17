@@ -14,21 +14,21 @@
     src: /etc/mysql/certs/ca.pem
     dest: /tmp/pxc-cluster-certs/ca.pem
     flat: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Fetch server certificate from Node 01
   ansible.builtin.fetch:
     src: /etc/mysql/certs/server-cert.pem
     dest: /tmp/pxc-cluster-certs/server-cert.pem
     flat: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Fetch server private key from Node 01
   ansible.builtin.fetch:
     src: /etc/mysql/certs/server-key.pem
     dest: /tmp/pxc-cluster-certs/server-key.pem
     flat: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
   ## Create certificate directory on Nodes 02 and 03
 
@@ -40,8 +40,8 @@
     group: mysql
     mode: "0750"
   when:
-    - ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 ## Distribute CA certificate
 
@@ -53,8 +53,8 @@
     group: mysql
     mode: "0644"
   when:
-    - ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 ## Distribute server certificate
 
@@ -66,8 +66,8 @@
     group: mysql
     mode: "0644"
   when:
-    - ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 ## Distribute server private key
 
@@ -79,8 +79,8 @@
     group: mysql
     mode: "0600"
   when:
-    - ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 ## Restore SELinux contexts
 
@@ -89,5 +89,5 @@
     cmd: restorecon -RF /etc/mysql/certs
   changed_when: false
   when:
-    - ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']

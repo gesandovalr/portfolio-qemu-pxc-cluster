@@ -3,7 +3,7 @@
     become: true
     vars_files:
       - group_vars/deploy_info.yaml
-      - secrets/secrets.yml
+      - secrets/.secrets.yml
    
     roles:
       - prerequisites_install
@@ -14,7 +14,7 @@
     become: true
     vars_files:
       - group_vars/deploy_info.yaml
-      - secrets/secrets.yml  
+      - secrets/.secrets.yml  
          
     roles:
       - percona_install
@@ -24,7 +24,7 @@
     become: true  
     vars_files:
       - group_vars/deploy_info.yaml
-      - secrets/secrets.yml
+      - secrets/.secrets.yml
     
     roles:
       - percona_bootstraper

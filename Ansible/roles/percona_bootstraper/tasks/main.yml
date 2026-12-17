@@ -21,7 +21,7 @@
   ansible.builtin.command:
     cmd: openssl genrsa -out /etc/mysql/certs/ca-key.pem 4096
     creates: /etc/mysql/certs/ca-key.pem
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Generate PXC self-signed CA certificate
   ansible.builtin.command:
@@ -35,14 +35,14 @@
       -subj /C=CO/ST=Bogota/L=Bogota/O=PXC-Lab/OU=Database/CN=PXC-Cluster-CA
       -out /etc/mysql/certs/ca.pem
     creates: /etc/mysql/certs/ca.pem
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## Generate shared cluster server certificate on Node 01
 - name: Generate PXC server private key
   ansible.builtin.command:
     cmd: openssl genrsa -out /etc/mysql/certs/server-key.pem 4096
     creates: /etc/mysql/certs/server-key.pem
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Generate PXC server certificate request
   ansible.builtin.command:
@@ -53,7 +53,7 @@
       -subj /C=CO/ST=Bogota/L=Bogota/O=PXC-Lab/OU=Database/CN=PXC-Cluster
       -out /etc/mysql/certs/server-req.pem
     creates: /etc/mysql/certs/server-req.pem
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Sign PXC server certificate with cluster CA
   ansible.builtin.command:
@@ -68,7 +68,7 @@
       -sha256
       -out /etc/mysql/certs/server-cert.pem
     creates: /etc/mysql/certs/server-cert.pem
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## Permissions on Node 01
 - name: Set PXC CA private key permissions
@@ -77,7 +77,7 @@
     owner: mysql
     group: mysql
     mode: "0600"
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Set PXC server private key permissions
   ansible.builtin.file:
@@ -85,7 +85,7 @@
     owner: mysql
     group: mysql
     mode: "0600"
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Set PXC CA certificate permissions
   ansible.builtin.file:
@@ -93,7 +93,7 @@
     owner: mysql
     group: mysql
     mode: "0644"
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Set PXC server certificate permissions
   ansible.builtin.file:
@@ -101,7 +101,7 @@
     owner: mysql
     group: mysql
     mode: "0644"
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Verify PXC server certificate
   ansible.builtin.command:
@@ -111,12 +111,12 @@
       /etc/mysql/certs/server-cert.pem
   register: pxc_certificate_verify
   changed_when: false
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Display PXC certificate verification
   ansible.builtin.debug:
     var: pxc_certificate_verify.stdout
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## ============================================================
 ## FETCH CLUSTER CERTIFICATES TO ANSIBLE CONTROLLER
@@ -136,21 +136,21 @@
     src: /etc/mysql/certs/ca.pem
     dest: /tmp/pxc-cluster-certs/ca.pem
     flat: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Fetch PXC server certificate from Node 01
   ansible.builtin.fetch:
     src: /etc/mysql/certs/server-cert.pem
     dest: /tmp/pxc-cluster-certs/server-cert.pem
     flat: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Fetch PXC server private key from Node 01
   ansible.builtin.fetch:
     src: /etc/mysql/certs/server-key.pem
     dest: /tmp/pxc-cluster-certs/server-key.pem
     flat: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## ============================================================
 ## DISTRIBUTE CLUSTER CERTIFICATES
@@ -164,9 +164,9 @@
     group: mysql
     mode: "0644"
   when:
-    - ansible_hostname in var_group['percona_node_01_short_name'] or
-      ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_01_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 - name: Distribute PXC server certificate
   ansible.builtin.copy:
@@ -176,9 +176,9 @@
     group: mysql
     mode: "0644"
   when:
-    - ansible_hostname in var_group['percona_node_01_short_name'] or
-      ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_01_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 - name: Distribute PXC server private key
   ansible.builtin.copy:
@@ -188,18 +188,18 @@
     group: mysql
     mode: "0600"
   when:
-    - ansible_hostname in var_group['percona_node_01_short_name'] or
-      ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_01_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 - name: Restore SELinux context on PXC certificate directory
   ansible.builtin.command:
     cmd: restorecon -RFv /etc/mysql/certs
   changed_when: false
   when:
-    - ansible_hostname in var_group['percona_node_01_short_name'] or
-      ansible_hostname in var_group['percona_node_02_short_name'] or
-      ansible_hostname in var_group['percona_node_03_short_name']
+    - ansible_facts['hostname'] in var_group['percona_node_01_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_02_short_name'] or
+      ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 ## ============================================================
 ## PXC ENCRYPTED CONFIGURATION
@@ -212,7 +212,7 @@
     owner: root
     group: root
     mode: "0644"
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Add J2 template for encrypted configuration Node 02
   ansible.builtin.template:
@@ -221,7 +221,7 @@
     owner: root
     group: root
     mode: "0644"
-  when: ansible_hostname in var_group['percona_node_02_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_02_short_name']
 
 - name: Add J2 template for encrypted configuration Node 03
   ansible.builtin.template:
@@ -230,7 +230,7 @@
     owner: root
     group: root
     mode: "0644"
-  when: ansible_hostname in var_group['percona_node_03_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_03_short_name']
 
 ## ============================================================
 ## SELINUX
@@ -241,7 +241,7 @@
     name: mysql_connect_any
     state: true
     persistent: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## ============================================================
 ## SYSTEMD
@@ -250,7 +250,7 @@
 - name: System daemon reload
   ansible.builtin.systemd:
     daemon_reload: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## ============================================================
 ## BOOTSTRAP NODE 01
@@ -261,7 +261,7 @@
     name: mysql@bootstrap.service
     state: started
   register: pxc_bootstrap
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## ============================================================
 ## ROOT PASSWORD
@@ -272,12 +272,12 @@
     cmd: grep 'temporary password' /var/log/mysqld.log | awk '{print $NF}' | tail -n 1
   register: temp_password
   changed_when: false
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Display temporary root password
   ansible.builtin.debug:
     msg: "{{ temp_password.stdout }}"
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 - name: Set Percona root password
   ansible.builtin.shell:
@@ -290,7 +290,7 @@
       --password='{{ temp_password.stdout }}'
       --connect-expired-password
   no_log: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']
 
 ## ============================================================
 ## MAXSCALE USER
@@ -313,4 +313,4 @@
   vars:
     ansible_python_interpreter: /usr/bin/python3
   no_log: true
-  when: ansible_hostname in var_group['percona_node_01_short_name']
+  when: ansible_facts['hostname'] in var_group['percona_node_01_short_name']

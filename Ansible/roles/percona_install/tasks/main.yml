@@ -76,7 +76,7 @@
 - name: Initialize database on node 02/03
   ansible.builtin.command: /usr/sbin/mysqld --initialize --user=mysql
   ignore_errors: true
-  when: ansible_hostname in [var_group.percona_node_02_short_name,var_group.percona_node_03_short_name]
+  when: ansible_facts['hostname'] in [var_group['percona_node_02_short_name'], var_group['percona_node_03_short_name']]
 
 - name: Ensure MYSQL Service is stopped in all nodes.
   ansible.builtin.service:

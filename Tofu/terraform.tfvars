@@ -5,7 +5,7 @@ vm_base_template_name = "al9-golden-build.qcow2"
 vm_base_image_path = "/home/gesora/Templates/al9-golden-build.qcow2"
 vm_domain_name = "lab.local"
 vm_gateway = "10.20.10.1"
-vm_ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEgInN0JnG0h1EtCcT/1cC+8mpQw6d1dpVku/f4pPP1K gesora@odin"
+vm_ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGwb0e3ot/hHnd+hPW612F33B29tPk51oDB6vSZuovVA gesora@odin"
 
 VMS = {
   PERCDBTEST01 = {
